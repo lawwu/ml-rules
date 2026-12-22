@@ -38,7 +38,8 @@ def test_the_committed_bundle_is_up_to_date():
 
 
 @pytest.mark.parametrize("change,complaint", [
-    (lambda s: s["rules"].pop(), "ml-test-score#monitor-6: no rule covers it"),
+    (lambda s: s["rules"].remove(rule(s, "model-changes-reviewed")),
+     "ml-test-score#model-1: no rule covers it"),
     (lambda s: s["sources"]["se4ml"]["skipped"].pop("4"), "se4ml#4: no rule covers it"),
     (lambda s: s["sources"]["se4ml"]["skipped"].update({"5": "x"}),
      "se4ml#5: skipped, but a rule covers it"),
@@ -46,11 +47,13 @@ def test_the_committed_bundle_is_up_to_date():
      "se4ml#99: skipped, but there is no such item"),
     (lambda s: rule(s, "time-ordered-test")["sources"].append("rules-of-ml#99"),
      "time-ordered-test: no such source item rules-of-ml#99"),
-    (lambda s: s["rules"].append(dict(rule(s, "metrics-first"))), "metrics-first: id used twice"),
-    (lambda s: rule(s, "metrics-first").pop("weight"), "metrics-first: weight is for"),
-    (lambda s: rule(s, "speed-tracked").update(weight=1), "speed-tracked: weight is for"),
-    (lambda s: rule(s, "simple-first-model").pop("ask"), "simple-first-model: ask is for"),
-    (lambda s: rule(s, "metrics-first").update(wieght=1), "metrics-first: unknown field wieght"),
+    (lambda s: s["rules"].append(dict(rule(s, "goal-agreed"))), "goal-agreed: id used twice"),
+    (lambda s: rule(s, "goal-agreed").pop("weight"), "goal-agreed: weight is for"),
+    (lambda s: rule(s, "goal-agreed").update(sources=["ml-test-score#data-1"]),
+     "goal-agreed: weight is for"),
+    (lambda s: rule(s, "use-planned").pop("ask"), "use-planned: ask is for"),
+    (lambda s: rule(s, "goal-agreed").update(wieght=1), "goal-agreed: unknown field wieght"),
+    (lambda s: rule(s, "safe-rollout").update(only_for=""), "safe-rollout: only_for is empty"),
     (lambda s: s["rules"].append({"id": "ours", "says": "x", "sources": [], "weight": 1,
                                   "judged_by": "evidence"}), "ours: a rule of your own"),
 ])

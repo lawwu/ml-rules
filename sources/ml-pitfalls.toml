@@ -55,3 +55,6 @@ report = "Reporting"
 "6.4" = { section = "report", title = "Report significance with care" }
 "6.5" = { section = "report", title = "Look inside the model" }
 "6.6" = { section = "report", title = "Work through a checklist" }
+
+[skipped]
+"6.6" = "These rules are the checklist"

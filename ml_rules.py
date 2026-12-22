@@ -23,7 +23,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 BUNDLE = "ml-rules.json"
 JUDGED_BY = {"measurement", "evidence", "person"}
-FIELDS = {"id", "says", "sources", "judged_by", "weight", "ask", "note"}
+FIELDS = {"id", "says", "sources", "only_for", "judged_by", "weight", "ask", "note"}
 
 
 def load(root: Path = ROOT) -> dict[str, Any]:
@@ -60,6 +60,8 @@ def problems(spec: dict[str, Any]) -> list[str]:
             out.append(f"{rid}: unknown field {', '.join(sorted(extra))}")
         if not rule.get("says"):
             out.append(f"{rid}: says nothing")
+        if not rule.get("only_for", "x"):
+            out.append(f"{rid}: only_for is empty; leave it out for a rule for every project")
         refs = rule.get("sources", [])
         out += [f"{rid}: no such source item {r}" for r in refs if r not in known]
         cited |= set(refs)
@@ -108,7 +110,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     if args.cmd == "list":
         for rule in spec["rules"]:
             weight = f"  weight {rule['weight']}" if "weight" in rule else ""
-            print(f"{rule['id']}  ({rule['judged_by']}{weight})\n    {rule['says']}\n"
+            only = f"  only for {rule['only_for']}" if "only_for" in rule else ""
+            print(f"{rule['id']}  ({rule['judged_by']}{weight}){only}\n    {rule['says']}\n"
                   f"    {', '.join(rule['sources']) or 'our own'}")
         return 0
     if args.cmd == "check":

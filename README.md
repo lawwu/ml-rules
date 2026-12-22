@@ -10,16 +10,23 @@ Rules for machine learning projects, kept as data and apart from the tools that 
 | `sources/leakage-types.toml` | The 8 kinds of [data leakage](https://doi.org/10.1016/j.patter.2023.100804) (Kapoor and Narayanan, 2023), as published |
 | `sources/ml-pitfalls.toml` | The numbering of the 36 do's and don'ts in [How to avoid machine learning pitfalls](https://arxiv.org/abs/2108.02497v5) (Lones, 2024), with our own labels |
 | `sources/se4ml.toml` | The numbering of the 57 [SE4ML engineering practices](https://se-ml.github.io/practices.html), with our own labels, and why 15 are skipped |
-| `rules.toml` | Our rules: one entry per idea, in our words, citing every published rule that says it |
+| `rules.toml` | Our 43 rules: one entry per idea, in our words, citing every published rule that says it |
 | `ml-rules.json` | All of the above in one file, which tools copy. Generated: don't edit it |
 
-The 172 published items come down to 101 rules, because the sources overlap and 15 are left out. For example:
+The 172 published items come down to 43 rules, because the sources overlap and 17 items are left out
+(each source file says why under `[skipped]`):
+
+- **33 are for every project.**
+- **5 are only for models in live use.**
+- **5 are only for some kinds of model**, such as ranking. `only_for` says which.
+
+For example:
 
 ```toml
 [[rule]]
-id = "beats-simple-baselines"
-says = "The model clearly beats a trivial guess and a simple, readable model."
-sources = ["rules-of-ml#1", "rules-of-ml#14", "ml-test-score#model-5", "ml-pitfalls#3.5", "ml-pitfalls#5.2", "se4ml#14"]
+id = "gains-beat-chance"
+says = "Repeat the scoring, say how much it varies, and call a model better only when the gain is larger than chance would explain."
+sources = ["ml-pitfalls#4.4", "ml-pitfalls#5.3", "ml-pitfalls#6.4"]
 judged_by = "measurement"
 weight = 2
 ```
@@ -27,16 +34,25 @@ weight = 2
 The comment at the top of `rules.toml` explains each field. The checks themselves live in the
 tools. A tool says which rule each of its checks tests, using the rule's `id`.
 
+## What earns a place
+
+A new rule should catch a real mistake that no other rule catches. An early draft had
+101 rules. Trying them on three real projects (a text classifier, a crime forecast and a hospital
+alert) showed that 29 made no difference in any of them, and that many said the same thing, so 0.1.0
+merged them. Before adding a rule, look for one to widen instead. Three projects is a small sample, so the
+rules for ranking, ensembles and large linear models are kept untested.
+
 ## Changing a rule
 
 1. Edit `rules.toml`. To add a rule from a new publication, add a file to `sources/` first. If its
    license doesn't allow reuse, give each item your own short label and set `wording = "ours"`. If no
-   rule should cover an item, say why under `[skipped]`. A rule
-   of your own has `sources = []` and a `note` saying why it is there.
+   rule should cover an item, say why under `[skipped]`. A rule of your own has `sources = []` and a
+   `note` saying why it is there.
 2. Raise `version`:
    - **last number** for wording that changes no score
    - **middle number** for a new rule, or a weight or source change
-   - **first number** when a rule is removed or renamed, since tools refer to its `id`
+   - **first number** when a rule is removed or renamed, since tools refer to its `id`.
+     Until 1.0.0, raise the middle number for this too
 3. Run `./ml_rules.py build`, then copy the result into each tool:
 
 ```bash
