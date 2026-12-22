@@ -10,15 +10,17 @@ Rules for machine learning projects, kept as data and apart from the tools that 
 | `sources/leakage-types.toml` | The 8 kinds of [data leakage](https://doi.org/10.1016/j.patter.2023.100804) (Kapoor and Narayanan, 2023), as published |
 | `sources/ml-pitfalls.toml` | The numbering of the 36 do's and don'ts in [How to avoid machine learning pitfalls](https://arxiv.org/abs/2108.02497v5) (Lones, 2024), with our own labels |
 | `sources/se4ml.toml` | The numbering of the 57 [SE4ML engineering practices](https://se-ml.github.io/practices.html), with our own labels, and why 15 are skipped |
-| `rules.toml` | Our 43 rules: one entry per idea, in our words, citing every published rule that says it |
+| `sources/interpretation-pitfalls.toml` | The 13 [pitfalls of explaining a model](https://arxiv.org/abs/2007.04131) (Molnar et al., 2022), as published |
+| `rules.toml` | Our 46 rules: one entry per idea, in our words, citing every published rule that says it |
 | `ml-rules.json` | All of the above in one file, which tools copy. Generated: don't edit it |
 
-The 172 published items come down to 43 rules, because the sources overlap and 17 items are left out
+The 185 published items come down to 46 rules, because the sources overlap and 19 items are left out
 (each source file says why under `[skipped]`):
 
 - **33 are for every project.**
 - **5 are only for models in live use.**
-- **5 are only for some kinds of model**, such as ranking. `only_for` says which.
+- **8 are only for some kinds of model**, such as ranking, or a model whose predictions are
+  explained with a method like SHAP. `only_for` says which.
 
 For example:
 
@@ -40,7 +42,8 @@ A new rule should catch a real mistake that no other rule catches. An early draf
 101 rules. Trying them on three real projects (a text classifier, a crime forecast and a hospital
 alert) showed that 29 made no difference in any of them, and that many said the same thing, so 0.1.0
 merged them. Before adding a rule, look for one to widen instead. Three projects is a small sample, so the
-rules for ranking, ensembles and large linear models are kept untested.
+rules for ranking, ensembles and large linear models are kept untested. So are the three for
+explanations, added in 0.2.0, apart from a small trial on one example model.
 
 ## Changing a rule
 
@@ -91,6 +94,11 @@ Martin Zinkevich, created and shared by Google and used under the
 The leakage types in `sources/leakage-types.toml` are from *Leakage and the reproducibility crisis in
 machine-learning-based science* (Kapoor and Narayanan, Patterns, 2023), also under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).
+
+The titles in `sources/interpretation-pitfalls.toml` are the section headings of *General Pitfalls of
+Model-Agnostic Interpretation Methods for Machine Learning Models* (Molnar and others, 2022), also
+under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).
+Two more papers are linked from the notes of the rules they support.
 
 `sources/ml-pitfalls.toml` follows the numbering of Michael Lones's guide, which is under a
 non-commercial license (CC BY-NC 4.0). Its labels are ours; read the guide for the original wording.

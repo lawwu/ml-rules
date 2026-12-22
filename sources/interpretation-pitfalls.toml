@@ -1,0 +1,38 @@
+# The pitfalls of explaining a model, by the paper's section numbers. Titles are the paper's own
+# headings: do not reword them. Sections 5, 6 and 8 are here as their subsections.
+
+id = "interpretation-pitfalls"
+title = "General Pitfalls of Model-Agnostic Interpretation Methods for Machine Learning Models"
+authors = "Christoph Molnar, Gunnar König, Julia Herbinger, Timo Freiesleben, Susanne Dandl, Christian A. Scholbeck, Giuseppe Casalicchio, Moritz Grosse-Wentrup, Bernd Bischl"
+publisher = "arXiv 2007.04131v2; also in xxAI - Beyond Explainable AI, Springer, 2022"
+url = "https://arxiv.org/abs/2007.04131v2"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+checked = "2026-12-22"
+
+[sections]
+choice = "Choosing a method and a model"
+dependence = "Ignoring Feature Dependence"
+interactions = "Misleading Interpretations due to Feature Interactions"
+uncertainty = "Uncertainty"
+scale = "Failure to Scale to High-Dimensional Settings"
+causes = "Causes"
+
+[items]
+"2" = { section = "choice", title = "Assuming One-Fits-All Interpretability" }
+"3" = { section = "choice", title = "Bad Model Generalization" }
+"4" = { section = "choice", title = "Unnecessary Use of Complex Models" }
+"5.1" = { section = "dependence", title = "Interpretation with Extrapolation" }
+"5.2" = { section = "dependence", title = "Confusing Linear Correlation with General Dependence" }
+"5.3" = { section = "dependence", title = "Misunderstanding Conditional Interpretation" }
+"6.1" = { section = "interactions", title = "Misleading Feature Effects due to Aggregation" }
+"6.2" = { section = "interactions", title = "Failing to Separate Main from Interaction Effects" }
+"7" = { section = "uncertainty", title = "Ignoring Model and Approximation Uncertainty" }
+"8.1" = { section = "scale", title = "Human-Intelligibility of High-Dimensional IML Output" }
+"8.2" = { section = "scale", title = "Computational Effort" }
+"8.3" = { section = "scale", title = "Ignoring Multiple Comparison Problem" }
+"9" = { section = "causes", title = "Unjustified Causal Interpretation" }
+
+[skipped]
+"8.1" = "How to present many features, not a mistake to catch"
+"8.2" = "About computing time"
