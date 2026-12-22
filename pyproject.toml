@@ -1,0 +1,27 @@
+# Only the development tools: ml_rules.py itself needs nothing but Python.
+[project]
+name = "ml-rules"
+version = "0"  # the rules' own version is in rules.toml
+description = "Rules for machine learning projects, kept as data and apart from the tools that check them."
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "ty>=1.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ty.environment]
+python-version = "3.11"  # the oldest supported

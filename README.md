@@ -68,8 +68,17 @@ didn't.
 ```bash
 ./ml_rules.py check        # every item covered or skipped, no broken references, bundle up to date
 ./ml_rules.py list         # every rule with its sources
-uvx pytest
+uv run pytest
+uv run ruff check
+uv run ty check
+uvx zizmor .github/        # the workflows
 ```
+
+GitHub runs all but `list` on every pull request, and the tests on the oldest and newest Python
+supported. `.github/workflows/actions.lock` records the exact commit of every action. After changing
+a workflow, relock with `gh actions-lock` (a GitHub CLI extension:
+`gh extension install github/gh-actions-lock`). Dependabot proposes updates weekly, each at least 7
+days old. Patch updates merge themselves once every other check passes; larger ones wait for a person.
 
 ## Credit and licenses
 
