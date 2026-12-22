@@ -29,6 +29,7 @@ def test_the_published_rules_are_all_here_and_consistent(spec):
     assert len(items["ml-test-score"]) == 28
     assert len(items["leakage-types"]) == 8
     assert len(items["ml-pitfalls"]) == 36
+    assert len(items["interpretation-pitfalls"]) == 13
     assert items["se4ml"] == [str(n) for n in range(1, 58)]
     assert ml_rules.problems(spec) == []
 

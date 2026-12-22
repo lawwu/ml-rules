@@ -14,7 +14,7 @@
 #
 # Raise the version with every change (README.md says which part).
 
-version = "0.1.0"
+version = "0.2.0"
 
 # ------------------------------------------------------------------ Before building
 
@@ -162,7 +162,7 @@ id = "beats-simple-baselines"
 says = "Start simple; anything more complex must clearly beat a trivial guess and a simple, readable model."
 sources = [
   "rules-of-ml#1", "rules-of-ml#4", "rules-of-ml#14", "ml-test-score#model-5",
-  "ml-pitfalls#3.5", "ml-pitfalls#5.2", "se4ml#14",
+  "ml-pitfalls#3.5", "ml-pitfalls#5.2", "se4ml#14", "interpretation-pitfalls#4",
 ]
 judged_by = "measurement"
 weight = 2
@@ -365,6 +365,36 @@ sources = ["rules-of-ml#18", "rules-of-ml#19", "rules-of-ml#20"]
 only_for = "large linear models with hand-built features"
 judged_by = "person"
 ask = "Could you explain each derived feature in a sentence, and does it carry over to new items?"
+
+[[rule]]
+id = "explanations-answer-a-question"
+says = "Say which question an explanation answers: it shows what the model used, not what would happen if you changed that feature."
+sources = ["interpretation-pitfalls#2", "interpretation-pitfalls#9"]
+only_for = "models whose predictions are explained"
+judged_by = "person"
+ask = "Who reads these explanations, what will they do because of them, and does that treat a feature as a cause?"
+note = "On acting on them, see section 4.2 of Problems with Shapley-value-based explanations as feature importance measures (Kumar et al., 2020, https://arxiv.org/abs/2002.11097)."
+
+[[rule]]
+id = "related-features-explained-together"
+says = "Read features that stand in for each other, or work together, as a group: an explanation splits or hides their share."
+sources = [
+  "interpretation-pitfalls#5.1", "interpretation-pitfalls#5.2", "interpretation-pitfalls#5.3",
+  "interpretation-pitfalls#6.1", "interpretation-pitfalls#6.2",
+]
+only_for = "models whose predictions are explained"
+judged_by = "measurement"
+weight = 0
+note = "Kumar et al. (2020, https://arxiv.org/abs/2002.11097), section 3.1.1, show how adding a duplicate feature changes the Shapley values of the others."
+
+[[rule]]
+id = "explanations-hold-up"
+says = "Explain only a model that does well on unseen data, then retrain on resampled data, explain again, and report only what holds up."
+sources = ["interpretation-pitfalls#3", "interpretation-pitfalls#7", "interpretation-pitfalls#8.3"]
+only_for = "models whose predictions are explained"
+judged_by = "measurement"
+weight = 0
+note = "The background rows SHAP compares with matter too: in one study of one neural network, SHAP values varied less as the background grew from 100 to 1,000 rows (Yuan et al., 2022, https://arxiv.org/abs/2204.11351)."
 
 [[rule]]
 id = "ensembles-built-without-leaks"
