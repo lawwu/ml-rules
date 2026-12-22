@@ -1,0 +1,71 @@
+# The 28 tests, by the paper's sections and numbers, with its scoring. The paper is copyright IEEE,
+# so the titles, section names and band texts below are OUR short labels, not the paper's words.
+
+id = "ml-test-score"
+title = "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction"
+authors = "Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib, D. Sculley"
+publisher = "IEEE Big Data 2017"
+url = "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/"
+license = "all rights reserved, IEEE"
+wording = "ours"
+checked = "2026-12-22"
+
+[sections]
+data = "Data and features"
+model = "Building the model"
+infra = "Pipeline and release"
+monitor = "Watching it live"
+
+[items]
+data-1 = { section = "data", title = "Write down what valid feature values look like" }
+data-2 = { section = "data", title = "Show that each feature helps" }
+data-3 = { section = "data", title = "Weigh each feature's cost against its value" }
+data-4 = { section = "data", title = "Enforce rules on which data may be used" }
+data-5 = { section = "data", title = "Protect private data throughout the pipeline" }
+data-6 = { section = "data", title = "Make it quick to try a new feature" }
+data-7 = { section = "data", title = "Test the code that builds features" }
+model-1 = { section = "model", title = "Review and version the model's code and settings" }
+model-2 = { section = "model", title = "Check that offline gains show up in live results" }
+model-3 = { section = "model", title = "Tune the hyperparameters" }
+model-4 = { section = "model", title = "Know what an old model costs you" }
+model-5 = { section = "model", title = "Compare against a simpler model" }
+model-6 = { section = "model", title = "Check quality on each group that matters" }
+model-7 = { section = "model", title = "Check that the model treats people fairly" }
+infra-1 = { section = "infra", title = "Get the same model when training again" }
+infra-2 = { section = "infra", title = "Unit-test the model code" }
+infra-3 = { section = "infra", title = "Test the whole pipeline together" }
+infra-4 = { section = "infra", title = "Check quality before release" }
+infra-5 = { section = "infra", title = "Be able to trace one prediction step by step" }
+infra-6 = { section = "infra", title = "Try a new model on a little traffic first" }
+infra-7 = { section = "infra", title = "Be able to go back to an earlier model" }
+monitor-1 = { section = "monitor", title = "Hear about it when something upstream changes" }
+monitor-2 = { section = "monitor", title = "Check live inputs against the expected values" }
+monitor-3 = { section = "monitor", title = "Compare features in training and in use" }
+monitor-4 = { section = "monitor", title = "Notice when the live model gets old" }
+monitor-5 = { section = "monitor", title = "Catch missing and infinite numbers" }
+monitor-6 = { section = "monitor", title = "Watch speed, memory and throughput" }
+monitor-7 = { section = "monitor", title = "Watch prediction quality on live data" }
+
+# Sum each section's points; the score is the lowest of the four sums.
+[scoring]
+points = { none = 0.0, manual = 0.5, automated = 1.0 }
+total = "minimum"
+
+# up_to is inclusive; the last band has no upper limit.
+[[scoring.bands]]
+up_to = 0.0
+text = "Still research, not ready for production."
+[[scoring.bands]]
+up_to = 1.0
+text = "Some testing, but expect serious gaps."
+[[scoring.bands]]
+up_to = 2.0
+text = "The production basics are started and need more work."
+[[scoring.bands]]
+up_to = 3.0
+text = "Fairly well tested, with more left to automate."
+[[scoring.bands]]
+up_to = 5.0
+text = "Well tested and monitored, enough for systems that matter most."
+[[scoring.bands]]
+text = "Outstanding testing and monitoring."

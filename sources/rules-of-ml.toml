@@ -1,0 +1,63 @@
+# The 43 rule headings, as published. Do not reword them; your wording goes in rules.toml.
+# Only typography differs: straight quotes, and a stray soft hyphen removed from #20.
+
+id = "rules-of-ml"
+title = "Rules of Machine Learning: Best Practices for ML Engineering"
+authors = "Martin Zinkevich"
+publisher = "Google"
+updated = "2025-08-25"
+url = "https://developers.google.com/machine-learning/guides/rules-of-ml"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+checked = "2026-12-22"
+
+[sections]
+before = "Before Machine Learning"
+phase-1 = "ML Phase I: Your First Pipeline"
+phase-2 = "ML Phase II: Feature Engineering"
+phase-3 = "ML Phase III: Slowed Growth, Optimization Refinement, and Complex Models"
+
+[items]
+1 = { section = "before", title = "Don't be afraid to launch a product without machine learning." }
+2 = { section = "before", title = "First, design and implement metrics." }
+3 = { section = "before", title = "Choose machine learning over a complex heuristic." }
+4 = { section = "phase-1", title = "Keep the first model simple and get the infrastructure right." }
+5 = { section = "phase-1", title = "Test the infrastructure independently from the machine learning." }
+6 = { section = "phase-1", title = "Be careful about dropped data when copying pipelines." }
+7 = { section = "phase-1", title = "Turn heuristics into features, or handle them externally." }
+8 = { section = "phase-1", title = "Know the freshness requirements of your system." }
+9 = { section = "phase-1", title = "Detect problems before exporting models." }
+10 = { section = "phase-1", title = "Watch for silent failures." }
+11 = { section = "phase-1", title = "Give feature columns owners and documentation." }
+12 = { section = "phase-1", title = "Don't overthink which objective you choose to directly optimize." }
+13 = { section = "phase-1", title = "Choose a simple, observable and attributable metric for your first objective." }
+14 = { section = "phase-1", title = "Starting with an interpretable model makes debugging easier." }
+15 = { section = "phase-1", title = "Separate Spam Filtering and Quality Ranking in a Policy Layer." }
+16 = { section = "phase-2", title = "Plan to launch and iterate." }
+17 = { section = "phase-2", title = "Start with directly observed and reported features as opposed to learned features." }
+18 = { section = "phase-2", title = "Explore with features of content that generalize across contexts." }
+19 = { section = "phase-2", title = "Use very specific features when you can." }
+20 = { section = "phase-2", title = "Combine and modify existing features to create new features in human-understandable ways." }
+21 = { section = "phase-2", title = "The number of feature weights you can learn in a linear model is roughly proportional to the amount of data you have." }
+22 = { section = "phase-2", title = "Clean up features you are no longer using." }
+23 = { section = "phase-2", title = "You are not a typical end user." }
+24 = { section = "phase-2", title = "Measure the delta between models." }
+25 = { section = "phase-2", title = "When choosing models, utilitarian performance trumps predictive power." }
+26 = { section = "phase-2", title = "Look for patterns in the measured errors, and create new features." }
+27 = { section = "phase-2", title = "Try to quantify observed undesirable behavior." }
+28 = { section = "phase-2", title = "Be aware that identical short-term behavior does not imply identical long-term behavior." }
+29 = { section = "phase-2", title = "The best way to make sure that you train like you serve is to save the set of features used at serving time, and then pipe those features to a log to use them at training time." }
+30 = { section = "phase-2", title = "Importance-weight sampled data, don't arbitrarily drop it!" }
+31 = { section = "phase-2", title = "Beware that if you join data from a table at training and serving time, the data in the table may change." }
+32 = { section = "phase-2", title = "Re-use code between your training pipeline and your serving pipeline whenever possible." }
+33 = { section = "phase-2", title = "If you produce a model based on the data until January 5th, test the model on the data from January 6th and after." }
+34 = { section = "phase-2", title = "In binary classification for filtering (such as spam detection or determining interesting emails), make small short-term sacrifices in performance for very clean data." }
+35 = { section = "phase-2", title = "Beware of the inherent skew in ranking problems." }
+36 = { section = "phase-2", title = "Avoid feedback loops with positional features." }
+37 = { section = "phase-2", title = "Measure Training/Serving Skew." }
+38 = { section = "phase-3", title = "Don't waste time on new features if unaligned objectives have become the issue." }
+39 = { section = "phase-3", title = "Launch decisions are a proxy for long-term product goals." }
+40 = { section = "phase-3", title = "Keep ensembles simple." }
+41 = { section = "phase-3", title = "When performance plateaus, look for qualitatively new sources of information to add rather than refining existing signals." }
+42 = { section = "phase-3", title = "Don't expect diversity, personalization, or relevance to be as correlated with popularity as you think they are." }
+43 = { section = "phase-3", title = "Your friends tend to be the same across different products. Your interests tend not to be." }

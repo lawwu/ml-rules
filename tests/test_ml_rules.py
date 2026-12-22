@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import ml_rules
+
+
+@pytest.fixture
+def spec():
+    return copy.deepcopy(ml_rules.load())
+
+
+def rule(spec, rid):
+    return next(r for r in spec["rules"] if r["id"] == rid)
+
+
+def test_the_published_rules_are_all_here_and_consistent(spec):
+    items = {sid: list(s["items"]) for sid, s in spec["sources"].items()}
+    assert items["rules-of-ml"] == [str(n) for n in range(1, 44)]
+    assert len(items["ml-test-score"]) == 28
+    assert ml_rules.problems(spec) == []
+
+
+def test_the_committed_bundle_is_up_to_date():
+    assert ml_rules.main(["check"]) == 0
+
+
+@pytest.mark.parametrize("change,complaint", [
+    (lambda s: s["rules"].pop(), "ml-test-score#monitor-6: no rule covers it"),
+    (lambda s: rule(s, "time-ordered-test")["sources"].append("rules-of-ml#99"),
+     "time-ordered-test: no such source item rules-of-ml#99"),
+    (lambda s: s["rules"].append(dict(rule(s, "metrics-first"))), "metrics-first: id used twice"),
+    (lambda s: rule(s, "metrics-first").pop("weight"), "metrics-first: weight is for"),
+    (lambda s: rule(s, "speed-tracked").update(weight=1), "speed-tracked: weight is for"),
+    (lambda s: rule(s, "simple-first-model").pop("ask"), "simple-first-model: ask is for"),
+    (lambda s: rule(s, "metrics-first").update(wieght=1), "metrics-first: unknown field wieght"),
+    (lambda s: s["rules"].append({"id": "ours", "says": "x", "sources": [], "weight": 1,
+                                  "judged_by": "evidence"}), "ours: a rule of your own"),
+])
+def test_mistakes_are_named(spec, change, complaint):
+    change(spec)
+    assert any(p.startswith(complaint) for p in ml_rules.problems(spec))
+
+
+def test_a_rule_of_our_own_needs_only_a_note(spec):
+    spec["rules"].append({"id": "ours", "says": "x", "sources": [], "judged_by": "evidence",
+                          "weight": 1, "note": "learned the hard way"})
+    assert ml_rules.problems(spec) == []
+
+
+def test_export_refuses_changed_rules_under_the_same_version(tmp_path, capsys):
+    root = tmp_path / "rules"
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", ".venv", "tests"))
+    copy_in_tool = tmp_path / "tool.json"
+    assert ml_rules.main(["export", str(copy_in_tool)], root) == 0
+    text = (root / "rules.toml").read_text()
+
+    (root / "rules.toml").write_text(text.replace("weight = 3", "weight = 1"))
+    assert ml_rules.main(["check"], root) == 1
+    assert ml_rules.main(["export", str(copy_in_tool)], root) == 1
+    assert "Raise the version" in capsys.readouterr().err
+
+    (root / "rules.toml").write_text(text.replace("weight = 3", "weight = 1")
+                                     .replace(f'"{ml_rules.load()["version"]}"', '"9.0.0"'))
+    assert ml_rules.main(["export", str(copy_in_tool)], root) == 0
+    assert json.loads(copy_in_tool.read_text())["version"] == "9.0.0"

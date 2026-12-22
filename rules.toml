@@ -1,0 +1,430 @@
+# Our rules: one entry per idea, in our words, citing every published rule that says it.
+#
+#   id         never changes and is never reused; tools refer to it
+#   says       the rule in one sentence
+#   sources    "<source>#<item>" from sources/; empty for a rule of our own, which needs a note
+#   judged_by  measurement (run something and get a number), evidence (find it in the repo),
+#              or person (no tool can tell)
+#   weight     how much a miss counts next to the other weighted rules; 0 is shown, not scored.
+#              Our judgement: Google publishes no weights. Rules that only cite the ML Test Score
+#              have none, because the paper says what its tests are worth.
+#   ask        the question to put to a person, when a person judges it
+#   note       anything worth knowing
+#
+# Raise the version with every change (README.md says which part).
+
+version = "0.0.1"
+
+# ------------------------------------------------------------------ Before machine learning
+
+[[rule]]
+id = "beats-simple-baselines"
+says = "The model clearly beats a trivial guess and a simple, readable model."
+sources = ["rules-of-ml#1", "rules-of-ml#14", "ml-test-score#model-5"]
+judged_by = "measurement"
+weight = 2
+
+[[rule]]
+id = "metrics-first"
+says = "Choose the metric that matters before modelling, and record it on every run."
+sources = ["rules-of-ml#2"]
+judged_by = "evidence"
+weight = 2
+
+[[rule]]
+id = "model-over-tangled-heuristic"
+says = "Replace a heuristic with a model once the heuristic is too complex to maintain."
+sources = ["rules-of-ml#3"]
+judged_by = "person"
+ask = "Which hand-written rules does this model replace, and which are still growing?"
+
+# ------------------------------------------------------------------ The first pipeline
+
+[[rule]]
+id = "simple-first-model"
+says = "Keep the first model simple and spend the effort on the infrastructure around it."
+sources = ["rules-of-ml#4"]
+judged_by = "person"
+ask = "Is anything in the first model more complex than it needs to be to prove the pipeline?"
+
+[[rule]]
+id = "plumbing-tested-without-model"
+says = "Test data loading and the rest of the plumbing without involving the model."
+sources = ["rules-of-ml#5"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "copied-pipelines-keep-data"
+says = "When you copy a pipeline, check that it doesn't drop data the new use needs."
+sources = ["rules-of-ml#6"]
+judged_by = "person"
+ask = "Was this pipeline copied from another, and which rows does it filter out?"
+
+[[rule]]
+id = "heuristics-kept-as-features"
+says = "Feed existing heuristics to the model as features, or apply them outside it on purpose."
+sources = ["rules-of-ml#7"]
+judged_by = "person"
+ask = "What happened to the heuristics this model replaced?"
+
+[[rule]]
+id = "freshness-known"
+says = "Know how fast quality falls as the model ages."
+sources = ["rules-of-ml#8", "ml-test-score#model-4"]
+judged_by = "measurement"
+weight = 0
+note = "Shown, not scored: how much ageing is acceptable depends on the project."
+
+[[rule]]
+id = "quality-gate-before-export"
+says = "Check quality before a model is exported, and stop the export if it falls short."
+sources = ["rules-of-ml#9", "ml-test-score#infra-4"]
+judged_by = "evidence"
+weight = 2
+
+[[rule]]
+id = "silent-failures-caught"
+says = "Notice when an input quietly goes missing or stops updating."
+sources = ["rules-of-ml#10"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "features-documented"
+says = "Every feature has a description and an owner."
+sources = ["rules-of-ml#11"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "simple-first-objective"
+says = "Start by optimizing one simple outcome you can observe and attribute, without agonizing over it."
+sources = ["rules-of-ml#12", "rules-of-ml#13"]
+judged_by = "person"
+ask = "Is the label something a user directly did, soon after the prediction and because of it?"
+
+[[rule]]
+id = "policy-layer-separate"
+says = "Keep spam or abuse filtering apart from quality ranking, joined by a policy layer."
+sources = ["rules-of-ml#15"]
+judged_by = "person"
+ask = "Do people have a reason to game this model, and is handling that a separate step?"
+
+# ------------------------------------------------------------------ Feature engineering
+
+[[rule]]
+id = "built-to-iterate"
+says = "Expect to replace this model, and make features easy to add, remove and combine."
+sources = ["rules-of-ml#16"]
+judged_by = "person"
+ask = "How long would it take to add a feature, retrain and compare?"
+
+[[rule]]
+id = "observed-features-first"
+says = "Start with features you observe directly before features another model learned."
+sources = ["rules-of-ml#17"]
+judged_by = "person"
+ask = "Which features come from another model, and what happens here when that model changes?"
+
+[[rule]]
+id = "features-that-generalize"
+says = "Try features of the content that carry over from other contexts."
+sources = ["rules-of-ml#18"]
+judged_by = "person"
+ask = "What do you know about an item from elsewhere before anyone has used it here?"
+
+[[rule]]
+id = "specific-features-allowed"
+says = "With plenty of data, prefer many simple, specific features to a few complex ones."
+sources = ["rules-of-ml#19"]
+judged_by = "person"
+ask = "Is there enough data to learn from very specific features, with regularization to prune them?"
+
+[[rule]]
+id = "readable-feature-combinations"
+says = "Combine features in ways a person can explain."
+sources = ["rules-of-ml#20"]
+judged_by = "person"
+ask = "Could you explain each derived feature to someone in a sentence?"
+
+[[rule]]
+id = "model-size-fits-data"
+says = "Match the number of features to the number of examples."
+sources = ["rules-of-ml#21"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "features-earn-their-place"
+says = "Every feature improves the model by more than it costs; drop the ones that don't."
+sources = ["rules-of-ml#22", "ml-test-score#data-2", "ml-test-score#data-3"]
+judged_by = "measurement"
+weight = 2
+
+[[rule]]
+id = "tested-with-real-users"
+says = "Judge the product with real users, not only with the people building it."
+sources = ["rules-of-ml#23"]
+judged_by = "person"
+ask = "Who outside the team has tried this, and what did they say?"
+
+[[rule]]
+id = "compared-with-last-model"
+says = "Measure how a new model's predictions differ from the one it replaces."
+sources = ["rules-of-ml#24", "ml-test-score#monitor-7"]
+judged_by = "measurement"
+weight = 2
+
+[[rule]]
+id = "usefulness-over-accuracy"
+says = "Choose the model that makes better decisions, even if another predicts slightly better."
+sources = ["rules-of-ml#25"]
+judged_by = "person"
+ask = "What decision do the predictions drive, and which model makes that decision better?"
+
+[[rule]]
+id = "errors-studied-by-group"
+says = "Look at where the model is wrong, group by group, and build features from what you find."
+sources = ["rules-of-ml#26", "ml-test-score#model-6"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "bad-behaviour-measured"
+says = "Put a number on behaviour you dislike before trying to fix it."
+sources = ["rules-of-ml#27"]
+judged_by = "person"
+ask = "What does the model do that bothers you, and how often does it happen?"
+
+[[rule]]
+id = "long-term-behaviour-considered"
+says = "Don't assume two models that behave alike today will behave alike over months."
+sources = ["rules-of-ml#28"]
+judged_by = "person"
+ask = "Does the model choose the data it will later learn from, and what would that hide?"
+
+# ------------------------------------------------------------------ Training-serving skew
+
+[[rule]]
+id = "serving-features-logged"
+says = "Log the features used at serving time, and train on those."
+sources = ["rules-of-ml#29"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "sampled-data-weighted"
+says = "If you sample the training data, weight what is left to make up for what you dropped."
+sources = ["rules-of-ml#30"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "joined-tables-snapshotted"
+says = "A table joined at training and at serving can change in between; snapshot or log it."
+sources = ["rules-of-ml#31"]
+judged_by = "person"
+ask = "Which features are looked up in a table, and is it the same table as when you trained?"
+
+[[rule]]
+id = "feature-code-shared"
+says = "Compute features with the same code in training and in serving."
+sources = ["rules-of-ml#32", "ml-test-score#monitor-3"]
+judged_by = "evidence"
+weight = 2
+
+[[rule]]
+id = "time-ordered-test"
+says = "Test on data gathered after the training data."
+sources = ["rules-of-ml#33"]
+judged_by = "measurement"
+weight = 3
+
+[[rule]]
+id = "filtered-data-kept-clean"
+says = "When a model filters what you see, let a little through at random so you can still learn."
+sources = ["rules-of-ml#34"]
+judged_by = "person"
+ask = "If the model blocks something wrongly, how would you ever find out?"
+
+[[rule]]
+id = "ranking-skew-expected"
+says = "A new ranker shows different items, so expect its data to differ from what it trained on."
+sources = ["rules-of-ml#35"]
+judged_by = "person"
+ask = "If this ranks things, how well does it judge items the old ranker rarely showed?"
+
+[[rule]]
+id = "no-position-feedback"
+says = "Keep an item's position out of what the model learns about the item."
+sources = ["rules-of-ml#36"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "serving-skew-measured"
+says = "Measure how live inputs differ from the training data."
+sources = ["rules-of-ml#37", "ml-test-score#monitor-3"]
+judged_by = "measurement"
+weight = 1
+
+# ------------------------------------------------------------------ When growth slows
+
+[[rule]]
+id = "objective-fixed-first"
+says = "If the objective is wrong, fix it before adding features."
+sources = ["rules-of-ml#38"]
+judged_by = "person"
+ask = "When the metric improves, does the thing you care about improve too?"
+
+[[rule]]
+id = "launch-on-long-term-goals"
+says = "Treat launch metrics as stand-ins for the product's long-term goals."
+sources = ["rules-of-ml#39"]
+judged_by = "person"
+ask = "Which long-term goal does the launch decision serve, and what could the metrics miss?"
+
+[[rule]]
+id = "simple-ensembles"
+says = "A model takes raw features or other models' outputs, not both."
+sources = ["rules-of-ml#40"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "new-information-at-plateau"
+says = "When progress stops, look for new kinds of information instead of polishing old features."
+sources = ["rules-of-ml#41"]
+judged_by = "person"
+ask = "What information about the problem does the model not have at all?"
+
+[[rule]]
+id = "popularity-is-not-quality"
+says = "Don't expect popular items to be diverse, personal or relevant; measure those directly."
+sources = ["rules-of-ml#42"]
+judged_by = "person"
+ask = "If diversity or relevance matters here, how do you measure it?"
+
+[[rule]]
+id = "interests-may-not-transfer"
+says = "Who people know tends to carry over between products; what interests them often doesn't."
+sources = ["rules-of-ml#43"]
+judged_by = "person"
+ask = "Is anything learned about people in another product assumed to hold here?"
+
+# ------------------------------------------------------------------ Only in the ML Test Score
+
+[[rule]]
+id = "schema-enforced"
+says = "Write down what valid input looks like and check training and live data against it."
+sources = ["ml-test-score#data-1", "ml-test-score#monitor-2"]
+judged_by = "measurement"
+
+[[rule]]
+id = "feature-requirements-enforced"
+says = "Write down which data features may use, and enforce it."
+sources = ["ml-test-score#data-4"]
+judged_by = "evidence"
+
+[[rule]]
+id = "privacy-controlled"
+says = "Control access to personal data all the way through the pipeline."
+sources = ["ml-test-score#data-5"]
+judged_by = "evidence"
+
+[[rule]]
+id = "features-added-quickly"
+says = "There is a quick, known path from a feature idea to production."
+sources = ["ml-test-score#data-6"]
+judged_by = "evidence"
+
+[[rule]]
+id = "feature-code-tested"
+says = "Unit-test the code that computes features."
+sources = ["ml-test-score#data-7"]
+judged_by = "evidence"
+
+[[rule]]
+id = "model-changes-reviewed"
+says = "Model code and settings are reviewed and version-controlled."
+sources = ["ml-test-score#model-1"]
+judged_by = "evidence"
+
+[[rule]]
+id = "offline-tracks-online"
+says = "Show that the offline metric moves with the real-world one."
+sources = ["ml-test-score#model-2"]
+judged_by = "evidence"
+
+[[rule]]
+id = "hyperparameters-tuned"
+says = "Tune hyperparameters with a systematic search."
+sources = ["ml-test-score#model-3"]
+judged_by = "evidence"
+
+[[rule]]
+id = "fair-across-groups"
+says = "Check that the model treats groups of people fairly."
+sources = ["ml-test-score#model-7"]
+judged_by = "measurement"
+
+[[rule]]
+id = "training-reproducible"
+says = "Training twice on the same data gives the same model."
+sources = ["ml-test-score#infra-1"]
+judged_by = "measurement"
+
+[[rule]]
+id = "model-code-tested"
+says = "Unit-test the model code."
+sources = ["ml-test-score#infra-2"]
+judged_by = "evidence"
+
+[[rule]]
+id = "pipeline-tested-end-to-end"
+says = "Run the whole pipeline from start to finish in a test."
+sources = ["ml-test-score#infra-3"]
+judged_by = "evidence"
+
+[[rule]]
+id = "model-debuggable"
+says = "You can step through how the model handles a single example."
+sources = ["ml-test-score#infra-5"]
+judged_by = "evidence"
+
+[[rule]]
+id = "canary-before-rollout"
+says = "Try a new model on a little live traffic before all of it."
+sources = ["ml-test-score#infra-6"]
+judged_by = "evidence"
+
+[[rule]]
+id = "rollback-ready"
+says = "You can quickly go back to the previous model."
+sources = ["ml-test-score#infra-7"]
+judged_by = "evidence"
+
+[[rule]]
+id = "dependency-changes-noticed"
+says = "Someone is told when something the pipeline depends on changes."
+sources = ["ml-test-score#monitor-1"]
+judged_by = "evidence"
+
+[[rule]]
+id = "stale-models-caught"
+says = "Raise an alarm when the live model is older than it should be."
+sources = ["ml-test-score#monitor-4"]
+judged_by = "evidence"
+
+[[rule]]
+id = "numbers-stay-finite"
+says = "Catch missing and infinite values in training and serving."
+sources = ["ml-test-score#monitor-5"]
+judged_by = "measurement"
+
+[[rule]]
+id = "speed-tracked"
+says = "Track training time, serving speed and memory from version to version."
+sources = ["ml-test-score#monitor-6"]
+judged_by = "evidence"
