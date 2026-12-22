@@ -1,0 +1,57 @@
+# The 36 do's and don'ts, by the guide's section numbers. The license is non-commercial, so the
+# titles and section names below are OUR short labels, not the guide's words. Read the guide for those.
+
+id = "ml-pitfalls"
+title = "How to avoid machine learning pitfalls: a guide for academic researchers"
+authors = "Michael A. Lones"
+publisher = "arXiv 2108.02497v5; also in Patterns, 2024, as Avoiding common machine learning pitfalls"
+url = "https://arxiv.org/abs/2108.02497v5"
+license = "CC-BY-NC-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc/4.0/"
+wording = "ours"
+checked = "2026-12-22"
+
+[sections]
+before = "Before modelling"
+build = "Building"
+evaluate = "Evaluating"
+compare = "Comparing"
+report = "Reporting"
+
+[items]
+"2.1" = { section = "before", title = "Plan what each part of the data is for" }
+"2.2" = { section = "before", title = "Learn where the data came from and its limits" }
+"2.3" = { section = "before", title = "Leave the test data out of early exploration" }
+"2.4" = { section = "before", title = "Clean the data" }
+"2.5" = { section = "before", title = "Check there is enough data" }
+"2.6" = { section = "before", title = "Consult people who know the field" }
+"2.7" = { section = "before", title = "Look for earlier work on the problem" }
+"2.8" = { section = "before", title = "Plan for deployment early" }
+"3.1" = { section = "build", title = "Keep test data out of training" }
+"3.2" = { section = "build", title = "Try several kinds of model" }
+"3.3" = { section = "build", title = "Pick models that suit the data and task" }
+"3.4" = { section = "build", title = "Follow deep learning's progress and problems" }
+"3.5" = { section = "build", title = "Deep learning may not be the best choice" }
+"3.6" = { section = "build", title = "Select features using training data only" }
+"3.7" = { section = "build", title = "Tune hyperparameters" }
+"3.8" = { section = "build", title = "Watch for coincidental patterns" }
+"4.1" = { section = "evaluate", title = "Use a separate, representative test set" }
+"4.2" = { section = "evaluate", title = "Split first, augment second" }
+"4.3" = { section = "evaluate", title = "Don't tune against the test set" }
+"4.4" = { section = "evaluate", title = "Repeat the evaluation" }
+"4.5" = { section = "evaluate", title = "Hold back data for the final model" }
+"4.6" = { section = "evaluate", title = "Choose metrics that can't mislead" }
+"4.7" = { section = "evaluate", title = "Check fairness" }
+"4.8" = { section = "evaluate", title = "Respect time order" }
+"5.1" = { section = "compare", title = "A higher score alone proves little" }
+"5.2" = { section = "compare", title = "Compare with sensible baselines" }
+"5.3" = { section = "compare", title = "Test differences statistically" }
+"5.4" = { section = "compare", title = "Allow for many comparisons" }
+"5.5" = { section = "compare", title = "Be wary of public benchmarks" }
+"5.6" = { section = "compare", title = "Combine models with care" }
+"6.1" = { section = "report", title = "Show your work" }
+"6.2" = { section = "report", title = "Report more than one metric" }
+"6.3" = { section = "report", title = "Claim only what the data supports" }
+"6.4" = { section = "report", title = "Report significance with care" }
+"6.5" = { section = "report", title = "Look inside the model" }
+"6.6" = { section = "report", title = "Work through a checklist" }

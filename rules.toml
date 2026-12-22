@@ -6,28 +6,28 @@
 #   judged_by  measurement (run something and get a number), evidence (find it in the repo),
 #              or person (no tool can tell)
 #   weight     how much a miss counts next to the other weighted rules; 0 is shown, not scored.
-#              Our judgement: Google publishes no weights. Rules that only cite the ML Test Score
-#              have none, because the paper says what its tests are worth.
+#              Our judgement: only the ML Test Score says what its items are worth, so a rule
+#              that cites nothing else has no weight.
 #   ask        the question to put to a person, when a person judges it
 #   note       anything worth knowing
 #
 # Raise the version with every change (README.md says which part).
 
-version = "0.0.1"
+version = "0.0.2"
 
 # ------------------------------------------------------------------ Before machine learning
 
 [[rule]]
 id = "beats-simple-baselines"
 says = "The model clearly beats a trivial guess and a simple, readable model."
-sources = ["rules-of-ml#1", "rules-of-ml#14", "ml-test-score#model-5"]
+sources = ["rules-of-ml#1", "rules-of-ml#14", "ml-test-score#model-5", "ml-pitfalls#3.5", "ml-pitfalls#5.2", "se4ml#14"]
 judged_by = "measurement"
 weight = 2
 
 [[rule]]
 id = "metrics-first"
 says = "Choose the metric that matters before modelling, and record it on every run."
-sources = ["rules-of-ml#2"]
+sources = ["rules-of-ml#2", "se4ml#9", "se4ml#20"]
 judged_by = "evidence"
 weight = 2
 
@@ -64,7 +64,7 @@ ask = "Was this pipeline copied from another, and which rows does it filter out?
 [[rule]]
 id = "heuristics-kept-as-features"
 says = "Feed existing heuristics to the model as features, or apply them outside it on purpose."
-sources = ["rules-of-ml#7"]
+sources = ["rules-of-ml#7", "se4ml#30"]
 judged_by = "person"
 ask = "What happened to the heuristics this model replaced?"
 
@@ -86,21 +86,21 @@ weight = 2
 [[rule]]
 id = "silent-failures-caught"
 says = "Notice when an input quietly goes missing or stops updating."
-sources = ["rules-of-ml#10"]
+sources = ["rules-of-ml#10", "se4ml#41"]
 judged_by = "measurement"
 weight = 1
 
 [[rule]]
 id = "features-documented"
 says = "Every feature has a description and an owner."
-sources = ["rules-of-ml#11"]
+sources = ["rules-of-ml#11", "se4ml#12"]
 judged_by = "evidence"
 weight = 1
 
 [[rule]]
 id = "simple-first-objective"
 says = "Start by optimizing one simple outcome you can observe and attribute, without agonizing over it."
-sources = ["rules-of-ml#12", "rules-of-ml#13"]
+sources = ["rules-of-ml#12", "rules-of-ml#13", "se4ml#10"]
 judged_by = "person"
 ask = "Is the label something a user directly did, soon after the prediction and because of it?"
 
@@ -158,7 +158,7 @@ weight = 1
 [[rule]]
 id = "features-earn-their-place"
 says = "Every feature improves the model by more than it costs; drop the ones that don't."
-sources = ["rules-of-ml#22", "ml-test-score#data-2", "ml-test-score#data-3"]
+sources = ["rules-of-ml#22", "ml-test-score#data-2", "ml-test-score#data-3", "se4ml#13"]
 judged_by = "measurement"
 weight = 2
 
@@ -237,7 +237,7 @@ weight = 2
 [[rule]]
 id = "time-ordered-test"
 says = "Test on data gathered after the training data."
-sources = ["rules-of-ml#33"]
+sources = ["rules-of-ml#33", "leakage-types#L3.1", "ml-pitfalls#4.8"]
 judged_by = "measurement"
 weight = 3
 
@@ -265,7 +265,7 @@ weight = 1
 [[rule]]
 id = "serving-skew-measured"
 says = "Measure how live inputs differ from the training data."
-sources = ["rules-of-ml#37", "ml-test-score#monitor-3"]
+sources = ["rules-of-ml#37", "ml-test-score#monitor-3", "se4ml#33", "se4ml#34"]
 judged_by = "measurement"
 weight = 1
 
@@ -313,25 +313,324 @@ sources = ["rules-of-ml#43"]
 judged_by = "person"
 ask = "Is anything learned about people in another product assumed to hold here?"
 
-# ------------------------------------------------------------------ Only in the ML Test Score
+# ------------------------------------------------------------------ Leakage
+
+[[rule]]
+id = "separate-test-set"
+says = "Score the model on data it never trained on."
+sources = ["leakage-types#L1.1", "ml-pitfalls#4.1"]
+judged_by = "evidence"
+weight = 3
+
+[[rule]]
+id = "preprocessing-after-split"
+says = "Split first; then fit scaling, fill-ins, resampling and augmentation on the training part only."
+sources = ["leakage-types#L1.2", "ml-pitfalls#3.1", "ml-pitfalls#4.2"]
+judged_by = "measurement"
+weight = 3
+
+[[rule]]
+id = "features-chosen-on-training-data"
+says = "Choose features using the training data only."
+sources = ["leakage-types#L1.3", "ml-pitfalls#3.6"]
+judged_by = "evidence"
+weight = 3
+
+[[rule]]
+id = "no-rows-in-both"
+says = "No row appears in both the training and the test data."
+sources = ["leakage-types#L1.4"]
+judged_by = "measurement"
+weight = 3
+
+[[rule]]
+id = "no-answer-in-features"
+says = "No feature gives away the answer, or holds something you wouldn't know when predicting."
+sources = ["leakage-types#L2"]
+judged_by = "measurement"
+weight = 3
+note = "A tool can flag a suspect feature; whether it is legitimate takes someone who knows the data."
+
+[[rule]]
+id = "no-subject-in-both"
+says = "Keep all rows about the same person, place or thing on one side of the split."
+sources = ["leakage-types#L3.2"]
+judged_by = "measurement"
+weight = 3
+
+[[rule]]
+id = "test-set-representative"
+says = "The test data looks like what the model will meet in use."
+sources = ["leakage-types#L3.3", "ml-pitfalls#4.1"]
+judged_by = "person"
+ask = "Who or what will the model be used on, and which of them are missing from the test data?"
+
+# ------------------------------------------------------------------ Honest evaluation
+
+[[rule]]
+id = "test-set-unseen"
+says = "Leave the test data out of your early exploration."
+sources = ["ml-pitfalls#2.3"]
+judged_by = "person"
+ask = "Did anything you saw in the test data shape the model?"
+
+[[rule]]
+id = "test-set-used-once"
+says = "Choose between models on validation data, and score the final one once on the test data."
+sources = ["ml-pitfalls#4.3", "ml-pitfalls#4.5"]
+judged_by = "person"
+ask = "How many times has the test data been scored, and did a score ever change what you did next?"
+
+[[rule]]
+id = "scores-repeated"
+says = "Score a model several times and report how much the result varies."
+sources = ["ml-pitfalls#4.4"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "metric-suits-problem"
+says = "Use a metric that can't look good by default, as accuracy does when one class is rare."
+sources = ["ml-pitfalls#4.6"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "several-metrics-reported"
+says = "Report more than one metric, since each hides something."
+sources = ["ml-pitfalls#6.2"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "compared-like-for-like"
+says = "Compare models on the same data and split, with the same effort spent tuning each."
+sources = ["ml-pitfalls#5.1"]
+judged_by = "person"
+ask = "Did every model get the same data, the same split and the same amount of tuning?"
+
+[[rule]]
+id = "gains-beat-chance"
+says = "Call a model better only when the gain is larger than chance would explain."
+sources = ["ml-pitfalls#5.3"]
+judged_by = "measurement"
+weight = 2
+
+[[rule]]
+id = "many-tries-allowed-for"
+says = "The more models you compare, the stronger the evidence for the winner has to be."
+sources = ["ml-pitfalls#5.4"]
+judged_by = "person"
+ask = "How many models or settings were tried before this one won?"
+
+[[rule]]
+id = "significance-not-overstated"
+says = "Say how big a gain is and how sure you are, not only that it is significant."
+sources = ["ml-pitfalls#6.4"]
+judged_by = "person"
+ask = "Is the gain big enough to matter, whatever the test says?"
+
+[[rule]]
+id = "claims-match-evidence"
+says = "Claim no more than the data you tested on supports."
+sources = ["ml-pitfalls#6.3"]
+judged_by = "person"
+ask = "Where has this model not been tested, and does anyone think it has?"
+
+[[rule]]
+id = "benchmarks-doubted"
+says = "Treat a public benchmark score with care; many people have tuned against that test set."
+sources = ["ml-pitfalls#5.5"]
+judged_by = "person"
+ask = "Does the case for this model rest on a public benchmark?"
+
+# ------------------------------------------------------------------ Before and while building
+
+[[rule]]
+id = "data-use-planned"
+says = "Decide early which data is for training, for choosing between models and for the final test."
+sources = ["ml-pitfalls#2.1"]
+judged_by = "person"
+ask = "Which data is set aside for what, and was that decided before modelling?"
+
+[[rule]]
+id = "data-origin-understood"
+says = "Know where the data came from, how it was collected and what is wrong with it."
+sources = ["ml-pitfalls#2.2"]
+judged_by = "person"
+ask = "Who collected this data, for what purpose, and what are its known problems?"
+
+[[rule]]
+id = "data-cleaned"
+says = "Find and deal with missing, repeated, impossible and inconsistent values."
+sources = ["ml-pitfalls#2.4", "se4ml#2"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "enough-data"
+says = "Have enough data to train the model and to trust its score."
+sources = ["ml-pitfalls#2.5"]
+judged_by = "measurement"
+weight = 1
+
+[[rule]]
+id = "experts-consulted"
+says = "Talk to people who know the subject before and while you model it."
+sources = ["ml-pitfalls#2.6"]
+judged_by = "person"
+ask = "Who knows this subject best, and what did they say about the data and the results?"
+
+[[rule]]
+id = "earlier-work-checked"
+says = "Find out what has already been tried on this problem."
+sources = ["ml-pitfalls#2.7"]
+judged_by = "person"
+ask = "Who has worked on this before, here or elsewhere, and what did they learn?"
+
+[[rule]]
+id = "deployment-planned-early"
+says = "Let where and how the model will run shape what you build."
+sources = ["ml-pitfalls#2.8", "se4ml#24"]
+judged_by = "person"
+ask = "What limits on speed, memory or cost apply where this will run?"
+
+[[rule]]
+id = "several-models-tried"
+says = "Try several kinds of model rather than settling on a favourite."
+sources = ["ml-pitfalls#3.2"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "model-suits-problem"
+says = "Use a model whose assumptions fit the data and the question."
+sources = ["ml-pitfalls#3.3"]
+judged_by = "person"
+ask = "What does this kind of model assume, and is it true of this data?"
+
+[[rule]]
+id = "new-methods-followed"
+says = "If you use deep learning, keep up with what works now and what is known to go wrong."
+sources = ["ml-pitfalls#3.4"]
+judged_by = "person"
+ask = "Is there a newer approach to this kind of problem, and what are its known weaknesses?"
+
+[[rule]]
+id = "reasons-make-sense"
+says = "Look at what drives the predictions, and check it isn't a coincidence in the data."
+sources = ["ml-pitfalls#3.8", "ml-pitfalls#6.5", "se4ml#25"]
+judged_by = "person"
+ask = "Which features matter most to the model, and would an expert expect that?"
+
+[[rule]]
+id = "ensembles-built-without-leaks"
+says = "Combining models can help; train the combiner on predictions for data its parts never saw."
+sources = ["ml-pitfalls#5.6"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "work-can-be-repeated"
+says = "Keep and share the code behind a result, so that someone else can repeat it."
+sources = ["ml-pitfalls#6.1", "se4ml#23"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "checklist-used"
+says = "Work through a checklist before you start and before you trust a result."
+sources = ["ml-pitfalls#6.6"]
+judged_by = "person"
+ask = "Which checklist did you use, and what did it turn up?"
+
+# ------------------------------------------------------------------ Running it responsibly
+
+[[rule]]
+id = "labels-controlled"
+says = "Label data through a controlled process, and check that the labels are right."
+sources = ["se4ml#5"]
+judged_by = "measurement"
+weight = 2
+
+[[rule]]
+id = "data-and-model-versioned"
+says = "Version the data, model, settings and training code together, so any model can be rebuilt."
+sources = ["se4ml#22"]
+judged_by = "evidence"
+weight = 2
+
+[[rule]]
+id = "predictions-traceable"
+says = "Be able to trace any live prediction to the model version and inputs behind it."
+sources = ["se4ml#36", "se4ml#37"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "fallback-ready"
+says = "Have something simpler to fall back on when the model fails or is unsure."
+sources = ["se4ml#40"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "outputs-checked-separately"
+says = "Check the model's outputs with something other than the model before acting on them."
+sources = ["se4ml#42", "se4ml#43"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "application-secured"
+says = "Protect the application and its data from people who would steal, corrupt or block them."
+sources = ["se4ml#29"]
+judged_by = "person"
+ask = "Who could attack this, what would they gain, and what stops them?"
+
+[[rule]]
+id = "running-cost-tracked"
+says = "Track what the model costs to run, and set a limit."
+sources = ["se4ml#57"]
+judged_by = "evidence"
+weight = 1
+
+[[rule]]
+id = "risks-assessed"
+says = "Work out who the model could harm before you build it, and again before launch."
+sources = ["se4ml#49", "se4ml#55"]
+judged_by = "person"
+ask = "Who is worse off when the model is wrong, and what will you do about it?"
+
+[[rule]]
+id = "users-told-and-heard"
+says = "Tell people when a model is involved, explain its decisions, and give them a way to object."
+sources = ["se4ml#39", "se4ml#51", "se4ml#52", "se4ml#53"]
+judged_by = "person"
+ask = "How would someone affected find out why a decision was made, and how could they challenge it?"
+
+# ------------------------------------------------------------------ Mostly from the ML Test Score
 
 [[rule]]
 id = "schema-enforced"
 says = "Write down what valid input looks like and check training and live data against it."
-sources = ["ml-test-score#data-1", "ml-test-score#monitor-2"]
+sources = ["ml-test-score#data-1", "ml-test-score#monitor-2", "se4ml#1"]
 judged_by = "measurement"
+weight = 1
 
 [[rule]]
 id = "feature-requirements-enforced"
 says = "Write down which data features may use, and enforce it."
-sources = ["ml-test-score#data-4"]
+sources = ["ml-test-score#data-4", "se4ml#6"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "privacy-controlled"
 says = "Control access to personal data all the way through the pipeline."
-sources = ["ml-test-score#data-5"]
+sources = ["ml-test-score#data-5", "se4ml#7", "se4ml#50"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "features-added-quickly"
@@ -342,14 +641,16 @@ judged_by = "evidence"
 [[rule]]
 id = "feature-code-tested"
 says = "Unit-test the code that computes features."
-sources = ["ml-test-score#data-7"]
+sources = ["ml-test-score#data-7", "se4ml#11"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "model-changes-reviewed"
 says = "Model code and settings are reviewed and version-controlled."
-sources = ["ml-test-score#model-1"]
+sources = ["ml-test-score#model-1", "se4ml#15"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "offline-tracks-online"
@@ -360,14 +661,16 @@ judged_by = "evidence"
 [[rule]]
 id = "hyperparameters-tuned"
 says = "Tune hyperparameters with a systematic search."
-sources = ["ml-test-score#model-3"]
+sources = ["ml-test-score#model-3", "ml-pitfalls#3.7", "se4ml#18"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "fair-across-groups"
 says = "Check that the model treats groups of people fairly."
-sources = ["ml-test-score#model-7"]
+sources = ["ml-test-score#model-7", "ml-pitfalls#4.7", "se4ml#3", "se4ml#21", "se4ml#50"]
 judged_by = "measurement"
+weight = 1
 
 [[rule]]
 id = "training-reproducible"
@@ -378,8 +681,9 @@ judged_by = "measurement"
 [[rule]]
 id = "model-code-tested"
 says = "Unit-test the model code."
-sources = ["ml-test-score#infra-2"]
+sources = ["ml-test-score#infra-2", "se4ml#26"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "pipeline-tested-end-to-end"
@@ -396,14 +700,16 @@ judged_by = "evidence"
 [[rule]]
 id = "canary-before-rollout"
 says = "Try a new model on a little live traffic before all of it."
-sources = ["ml-test-score#infra-6"]
+sources = ["ml-test-score#infra-6", "se4ml#32"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "rollback-ready"
 says = "You can quickly go back to the previous model."
-sources = ["ml-test-score#infra-7"]
+sources = ["ml-test-score#infra-7", "se4ml#35"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "dependency-changes-noticed"
@@ -414,8 +720,9 @@ judged_by = "evidence"
 [[rule]]
 id = "stale-models-caught"
 says = "Raise an alarm when the live model is older than it should be."
-sources = ["ml-test-score#monitor-4"]
+sources = ["ml-test-score#monitor-4", "se4ml#38"]
 judged_by = "evidence"
+weight = 1
 
 [[rule]]
 id = "numbers-stay-finite"

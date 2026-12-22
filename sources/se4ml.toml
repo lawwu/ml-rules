@@ -1,0 +1,96 @@
+# SE4ML's 57 engineering practices, by the catalogue's own numbers. The page states no license, so
+# the titles and section names below are OUR short labels, not the catalogue's words.
+# [skipped] lists the practices no rule covers, and why.
+
+id = "se4ml"
+title = "Engineering best practices for Machine Learning"
+authors = "Alex Serban, Koen van der Blom, Joost Visser"
+publisher = "SE4ML"
+url = "https://se-ml.github.io/practices.html"
+license = "not stated"
+wording = "ours"
+checked = "2026-12-22"
+
+[sections]
+data = "Data"
+training = "Training"
+coding = "Coding"
+deployment = "Deployment"
+team = "Team"
+governance = "Governance"
+
+[items]
+1 = { section = "data", title = "Sanity-check outside data" }
+2 = { section = "data", title = "Check inputs are complete and balanced" }
+3 = { section = "data", title = "Look for social bias in training data" }
+4 = { section = "data", title = "Make cleaning scripts reusable" }
+5 = { section = "data", title = "Control how data is labelled" }
+6 = { section = "data", title = "Keep discriminatory attributes out of features" }
+7 = { section = "data", title = "Protect privacy with suitable techniques" }
+8 = { section = "data", title = "Store data where the team can reach it" }
+9 = { section = "training", title = "Agree on the objective" }
+10 = { section = "training", title = "Make the objective easy to measure" }
+11 = { section = "training", title = "Test feature code" }
+12 = { section = "training", title = "Give features owners and reasons" }
+13 = { section = "training", title = "Retire unused features" }
+14 = { section = "training", title = "Prefer interpretable models" }
+15 = { section = "training", title = "Review training code" }
+16 = { section = "training", title = "Allow experiments to run side by side" }
+17 = { section = "training", title = "Automate feature creation and choice" }
+18 = { section = "training", title = "Automate tuning" }
+19 = { section = "training", title = "Automate the choice of model structure" }
+20 = { section = "training", title = "Keep measuring quality during training" }
+21 = { section = "training", title = "Check for bias within subgroups" }
+22 = { section = "training", title = "Version data, models, settings and scripts" }
+23 = { section = "training", title = "Share experiment results" }
+24 = { section = "training", title = "Prefer efficient models" }
+25 = { section = "training", title = "Produce explanations with every training run" }
+26 = { section = "coding", title = "Automate regression tests" }
+27 = { section = "coding", title = "Use continuous integration" }
+28 = { section = "coding", title = "Use static analysis" }
+29 = { section = "coding", title = "Secure the application" }
+30 = { section = "coding", title = "Keep fixed logic out of the model" }
+31 = { section = "deployment", title = "Automate deployment" }
+32 = { section = "deployment", title = "Run new models in shadow first" }
+33 = { section = "deployment", title = "Monitor live models" }
+34 = { section = "deployment", title = "Check for skew" }
+35 = { section = "deployment", title = "Roll back automatically" }
+36 = { section = "deployment", title = "Log predictions with version and inputs" }
+37 = { section = "deployment", title = "Keep an audit trail" }
+38 = { section = "deployment", title = "Feed monitoring back into training" }
+39 = { section = "deployment", title = "Collect user feedback" }
+40 = { section = "deployment", title = "Fall back to simpler, safer options" }
+41 = { section = "deployment", title = "Make the system's state visible" }
+42 = { section = "deployment", title = "Put guardrails around the model" }
+43 = { section = "deployment", title = "Verify outputs independently" }
+44 = { section = "team", title = "Share a development platform" }
+45 = { section = "team", title = "Share a backlog" }
+46 = { section = "team", title = "Stay aligned with others" }
+47 = { section = "team", title = "Settle trade-offs by an agreed process" }
+48 = { section = "governance", title = "Agree on values" }
+49 = { section = "governance", title = "Assess risks" }
+50 = { section = "governance", title = "Enforce fairness and privacy" }
+51 = { section = "governance", title = "Tell users ML is involved" }
+52 = { section = "governance", title = "Explain decisions to users" }
+53 = { section = "governance", title = "Give people a safe way to raise concerns" }
+54 = { section = "governance", title = "Get an outside audit" }
+55 = { section = "governance", title = "Set responsible-AI requirements first" }
+56 = { section = "governance", title = "Set up governance roles" }
+57 = { section = "governance", title = "Control inference costs" }
+
+[skipped]
+4 = "General good coding"
+8 = "Team infrastructure"
+16 = "Team infrastructure"
+17 = "A technique to choose, not a rule for every project"
+19 = "A technique to choose, not a rule for every project"
+27 = "General software practice"
+28 = "General software practice"
+31 = "General software practice"
+44 = "How a team works, not one project"
+45 = "How a team works, not one project"
+46 = "How a team works, not one project"
+47 = "How a team works, not one project"
+48 = "Company policy, not one project"
+54 = "Company policy, not one project"
+56 = "Company policy, not one project"

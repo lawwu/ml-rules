@@ -45,6 +45,8 @@ def problems(spec: dict[str, Any]) -> list[str]:
         for item, body in source["items"].items():
             if body["section"] not in source["sections"]:
                 out.append(f"{sid}#{item}: unknown section {body['section']!r}")
+        out += [f"{sid}#{item}: skipped, but there is no such item"
+                for item in source.get("skipped", {}) if item not in source["items"]]
     known = {f"{sid}#{item}" for sid, s in spec["sources"].items() for item in s["items"]}
     seen, cited = set(), set()
     for rule in spec["rules"]:
@@ -75,7 +77,11 @@ def problems(spec: dict[str, Any]) -> list[str]:
             out.append(f"{rid}: weight is for rules a tool judges and no source scores")
         if not isinstance(rule.get("weight", 0), int) or rule.get("weight", 0) < 0:
             out.append(f"{rid}: weight must be a whole number, 0 or more")
-    out += [f"{r}: no rule covers it" for r in sorted(known - cited)]
+    skipped = {f"{sid}#{item}" for sid, s in spec["sources"].items()
+               for item in s.get("skipped", {})}
+    out += [f"{r}: skipped, but a rule covers it" for r in sorted(skipped & cited)]
+    out += [f"{r}: no rule covers it, and [skipped] doesn't say why"
+            for r in sorted(known - cited - skipped)]
     return out
 
 

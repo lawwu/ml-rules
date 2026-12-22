@@ -1,0 +1,26 @@
+# The kinds of data leakage in the paper's taxonomy, as published. Do not reword them; your
+# wording goes in rules.toml. L1.1 to L1.4 and L3.1 to L3.3 are its sub-types; L2 has none.
+
+id = "leakage-types"
+title = "Leakage and the reproducibility crisis in machine-learning-based science"
+authors = "Sayash Kapoor and Arvind Narayanan"
+publisher = "Patterns, 2023"
+url = "https://doi.org/10.1016/j.patter.2023.100804"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+checked = "2026-12-22"
+
+[sections]
+L1 = "Lack of clean separation of training and test dataset."
+L2 = "Model uses features that are not legitimate."
+L3 = "Test set is not drawn from the distribution of scientific interest."
+
+[items]
+"L1.1" = { section = "L1", title = "No test set." }
+"L1.2" = { section = "L1", title = "Pre-processing on training and test set." }
+"L1.3" = { section = "L1", title = "Feature selection on training and test set." }
+"L1.4" = { section = "L1", title = "Duplicates in datasets." }
+"L2" = { section = "L2", title = "Model uses features that are not legitimate." }
+"L3.1" = { section = "L3", title = "Temporal leakage." }
+"L3.2" = { section = "L3", title = "Nonindependence between training and test samples." }
+"L3.3" = { section = "L3", title = "Sampling bias in test distribution." }

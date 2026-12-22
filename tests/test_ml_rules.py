@@ -27,6 +27,9 @@ def test_the_published_rules_are_all_here_and_consistent(spec):
     items = {sid: list(s["items"]) for sid, s in spec["sources"].items()}
     assert items["rules-of-ml"] == [str(n) for n in range(1, 44)]
     assert len(items["ml-test-score"]) == 28
+    assert len(items["leakage-types"]) == 8
+    assert len(items["ml-pitfalls"]) == 36
+    assert items["se4ml"] == [str(n) for n in range(1, 58)]
     assert ml_rules.problems(spec) == []
 
 
@@ -36,6 +39,11 @@ def test_the_committed_bundle_is_up_to_date():
 
 @pytest.mark.parametrize("change,complaint", [
     (lambda s: s["rules"].pop(), "ml-test-score#monitor-6: no rule covers it"),
+    (lambda s: s["sources"]["se4ml"]["skipped"].pop("4"), "se4ml#4: no rule covers it"),
+    (lambda s: s["sources"]["se4ml"]["skipped"].update({"5": "x"}),
+     "se4ml#5: skipped, but a rule covers it"),
+    (lambda s: s["sources"]["se4ml"]["skipped"].update({"99": "x"}),
+     "se4ml#99: skipped, but there is no such item"),
     (lambda s: rule(s, "time-ordered-test")["sources"].append("rules-of-ml#99"),
      "time-ordered-test: no such source item rules-of-ml#99"),
     (lambda s: s["rules"].append(dict(rule(s, "metrics-first"))), "metrics-first: id used twice"),
