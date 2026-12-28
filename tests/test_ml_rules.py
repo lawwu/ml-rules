@@ -38,7 +38,23 @@ def test_the_committed_bundle_is_up_to_date():
     assert ml_rules.main(["check"]) == 0
 
 
+def check(spec, cid):
+    return next(c for c in spec["checks"] if c["id"] == cid)
+
+
 @pytest.mark.parametrize("change,complaint", [
+    (lambda s: s["checks"].append(dict(check(s, "MLR201"), name="x")), "MLR201: id used twice"),
+    (lambda s: s["checks"].append(dict(check(s, "MLR201"), id="MLR205")),
+     "MLR205: name 'train-test-overlap' used twice"),
+    (lambda s: check(s, "MLR201").update(id="MLR901"), "MLR901: a check's id is"),
+    (lambda s: check(s, "MLR201").update(name="Train test"), "MLR201: a name is"),
+    (lambda s: s["checks"].remove(check(s, "MLR202")), "MLR202: missing"),
+    (lambda s: check(s, "MLR201").update(rule="no-such-rule"), "MLR201: no such rule"),
+    (lambda s: check(s, "MLR201").pop("rule"), "MLR201: a check without a rule"),
+    (lambda s: check(s, "MLR201").update(level="error"), "MLR201: level must be"),
+    (lambda s: check(s, "MLR201").pop("why"), "MLR201: why is missing"),
+    (lambda s: check(s, "MLR201").update(retired=""), "MLR201: retired must say why"),
+    (lambda s: check(s, "MLR201").update(lvl="tip"), "MLR201: unknown field lvl"),
     (lambda s: s["rules"].remove(rule(s, "model-changes-reviewed")),
      "ml-test-score#model-1: no rule covers it"),
     (lambda s: s["sources"]["se4ml"]["skipped"].pop("4"), "se4ml#4: no rule covers it"),
@@ -85,3 +101,20 @@ def test_export_refuses_changed_rules_under_the_same_version(tmp_path, capsys):
                                      .replace(f'"{ml_rules.load()["version"]}"', '"9.0.0"'))
     assert ml_rules.main(["export", str(copy_in_tool)], root) == 0
     assert json.loads(copy_in_tool.read_text())["version"] == "9.0.0"
+
+
+def test_every_check_has_a_heading_to_link_to(spec):
+    check(spec, "MLR104")["retired"] = "It never found anything."
+    page = ml_rules.page(spec)
+    for c in spec["checks"]:
+        assert page.count(f"\n### {c['id']}\n") == 1
+    assert "Retired: It never found anything." in page
+    assert ml_rules.problems(spec) == []
+
+
+def test_an_edited_page_is_noticed(tmp_path, capsys):
+    root = tmp_path / "rules"
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", ".venv", "tests"))
+    (root / "CHECKS.md").write_text("edited")
+    assert ml_rules.main(["check"], root) == 1
+    assert "CHECKS.md is out of date" in capsys.readouterr().err

@@ -12,7 +12,9 @@ Rules for machine learning projects, kept as data and apart from the tools that 
 | `sources/se4ml.toml` | The numbering of the 57 [SE4ML engineering practices](https://se-ml.github.io/practices.html), with our own labels, and why 15 are skipped |
 | `sources/interpretation-pitfalls.toml` | The 13 [pitfalls of explaining a model](https://arxiv.org/abs/2007.04131) (Molnar et al., 2022), as published |
 | `rules.toml` | Our 46 rules: one entry per idea, in our words, citing every published rule that says it |
+| `checks.toml` | 45 checks that tools run, each with a permanent ID such as `MLR201` |
 | `ml-rules.json` | All of the above in one file, which tools copy. Generated: don't edit it |
+| `CHECKS.md` | The checks as a page, one heading per ID to link to. Generated too |
 
 The 185 published items come down to 46 rules, because the sources overlap and 19 items are left out
 (each source file says why under `[skipped]`):
@@ -33,8 +35,31 @@ judged_by = "measurement"
 weight = 2
 ```
 
-The comment at the top of `rules.toml` explains each field. The checks themselves live in the
-tools. A tool says which rule each of its checks tests, using the rule's `id`.
+The comment at the top of `rules.toml` explains each field.
+
+## Check IDs
+
+A rule says what to do. A check looks for one way of breaking it, and `checks.toml` gives each check
+an ID, the rule it tests, and a level: an *issue* is something wrong, a *tip* is worth knowing before
+you act on the results, and *info* can't fail. The first digit of the ID is the kind of check:
+
+| IDs | Kind |
+| --- | --- |
+| `MLR1xx` | Data |
+| `MLR2xx` | A fair test |
+| `MLR3xx` | Building the model |
+| `MLR4xx` | Judging the result |
+| `MLR5xx` | Live use |
+| `MLR6xx` | Explaining the model |
+
+An ID never changes and is never reused, so it is safe in a config file, a commit message or a
+search. The code that runs a check, its thresholds and its advice live in each tool.
+[CHECKS.md](CHECKS.md) lists them all.
+
+The idea of numbered checks, and 17 of the things to look for, come from
+[skore](https://docs.skore.probabl.ai/stable/user_guide/automated_checks.html). `like` names the
+skore check that looks for the same thing. The IDs, wording and code are ours, and a check here can
+judge the same thing by another method.
 
 ## What earns a place
 
@@ -53,9 +78,12 @@ explanations, added in 0.2.0, apart from a small trial on one example model.
    `note` saying why it is there.
 2. Raise `version`:
    - **last number** for wording that changes no score
-   - **middle number** for a new rule, or a weight or source change
-   - **first number** when a rule is removed or renamed, since tools refer to its `id`.
+   - **middle number** for a new rule or check, or a weight or source change
+   - **first number** when a rule is removed or renamed, or a check is retired or renamed, since
+     tools refer to them.
      Until 1.0.0, raise the middle number for this too
+   To add a check, take the next free number of its kind in `checks.toml`. To drop one, keep its
+   entry and say why in `retired`.
 3. Run `./ml_rules.py build`, then copy the result into each tool:
 
 ```bash
@@ -69,8 +97,8 @@ didn't.
 ## Checks
 
 ```bash
-./ml_rules.py check        # every item covered or skipped, no broken references, bundle up to date
-./ml_rules.py list         # every rule with its sources
+./ml_rules.py check        # every item covered or skipped, no broken references, built files up to date
+./ml_rules.py list         # every rule with its sources, and every check
 uv run pytest
 uv run ruff check
 uv run ty check

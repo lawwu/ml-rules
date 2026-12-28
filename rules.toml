@@ -14,7 +14,7 @@
 #
 # Raise the version with every change (README.md says which part).
 
-version = "0.2.0"
+version = "0.3.0"
 
 # ------------------------------------------------------------------ Before building
 
